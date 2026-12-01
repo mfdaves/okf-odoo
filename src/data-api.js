@@ -22,10 +22,11 @@ const OPS = new Set([
   "actions",
   "describe_action",
   "run_action",
+  "report",
 ]);
 // The operations that change records: Odoo's own refusal of a write comes
 // with the message Odoo shows that user.
-const WRITE_OPS = new Set(["create", "update", "run_action"]);
+const WRITE_OPS = new Set(["create", "update", "run_action", "report"]);
 // PostgreSQL's own message about an SQL query, as the data API caps it.
 const MAX_SQL_MESSAGE = 500;
 // The host passes on detail strings of at most 200 characters.

@@ -2,6 +2,14 @@
 
 All notable changes to `@mfdaves/okf-odoo`. The format follows Keep a Changelog; versions follow SemVer.
 
+## 0.3.0-rc.2 — 2026-12-01
+
+A release candidate, published under npm's `next` tag.
+
+### Added
+
+- Tool `odoo_report` (scope `odoo.read`, announced as not read-only), for the data API operation `report` of `o3p_mcp_helpdesk` (with OCA `helpdesk_mgmt`): the signed-in user's problem, suggestion or question becomes a helpdesk ticket with the user as its contact, the records it is about (by model and ids) and Odoo's own record of the user's MCP calls of the last 30 minutes; the answer gives the ticket's number. Its description tells the client to offer it when Odoo refuses something that blocks the user, to show the text before sending, and to quote Odoo's message. On an Odoo without the operation it fails with `unknown_op`.
+
 ## 0.3.0-rc.1 — 2026-11-21
 
 A release candidate, published under npm's `next` tag.

@@ -713,6 +713,80 @@ const TOOLS = [
     params: (args) => ({ limit: 100, ...args }),
     result: objectResult,
   },
+  {
+    name: "odoo_report",
+    op: "report",
+    writes: "create",
+    title: "Report a problem, suggestion or question",
+    description: [
+      "Send what the signed-in user wants to report about Odoo to the people who look after it, as a helpdesk ticket with the user as its contact: a problem (Odoo refuses something or behaves unexpectedly), a suggestion, or a question.",
+      "Offer it when Odoo refuses what the user asked and the refusal looks wrong or blocks their work, or when the user is unhappy with how Odoo works; send it only once the user agrees.",
+      "Write the title and description for the person who will read them, in the user's language: what the user was trying to do, what happened (quote Odoo's message from details.message word for word), and what they expected. Name the records it is about in records, by model and ids, rather than copying their data. Do not include personal or confidential details the reader does not need.",
+      "Show the user the title and description before sending. Odoo adds the user's MCP calls of the last 30 minutes, with their outcome, so do not repeat them.",
+      "The answer gives the ticket's number: tell it to the user; the helpdesk's replies reach them in Odoo and by e-mail.",
+      "unknown_op means reporting is not set up on this Odoo: tell the user to contact their Odoo administrator instead.",
+    ].join(" "),
+    inputSchema: objectSchema(
+      {
+        kind: {
+          type: "string",
+          enum: ["problem", "suggestion", "question"],
+          description:
+            "problem: something refused or wrong; suggestion: an improvement; question: how to do something.",
+        },
+        title: {
+          type: "string",
+          minLength: 1,
+          maxLength: 200,
+          description: "A short title, at most 200 characters.",
+        },
+        description: {
+          type: "string",
+          minLength: 1,
+          maxLength: 8000,
+          description:
+            "What the user was doing, what happened (with Odoo's message) and what they expected; plain text, at most 8000 characters.",
+        },
+        records: {
+          type: "array",
+          maxItems: 10,
+          description:
+            "The records the report is about, which the user may read: at most 10 groups.",
+          items: objectSchema(
+            {
+              model: MODEL,
+              ids: {
+                type: "array",
+                items: { type: "integer", minimum: 1 },
+                minItems: 1,
+                maxItems: 20,
+              },
+            },
+            ["model", "ids"],
+          ),
+        },
+      },
+      ["kind", "title", "description"],
+    ),
+    outputSchema: {
+      type: "object",
+      properties: {
+        ticket: {
+          type: "object",
+          properties: {
+            id: { type: "integer" },
+            number: { type: "string" },
+            name: { type: "string" },
+            kind: { type: "string" },
+          },
+          required: ["id", "number", "name", "kind"],
+        },
+      },
+      required: ["ticket"],
+    },
+    params: (args) => ({ ...args }),
+    result: objectResult,
+  },
 ];
 
 function objectResult(value) {

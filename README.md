@@ -225,7 +225,7 @@ reuse.
 ## Odoo data tools (experimental)
 
 `okfToolPack` gives an MCP host such as `okf-mcp` (tool-pack API v1, which is
-experimental and may still change) nine read-only tools for live records and three that change them:
+experimental and may still change) nine read-only tools for live records, three that change them and one that reports to the helpdesk:
 
 | Tool | Data API operation | Purpose |
 | --- | --- | --- |
@@ -241,8 +241,9 @@ experimental and may still change) nine read-only tools for live records and thr
 | `odoo_describe_action` | `describe_action` | One exposed action: what it runs in words, the buttons it presses and, for a wizard, each value it asks for with its label, type, selection keys and default (`o3p_mcp` 1.48 or newer) |
 | `odoo_run_action` | `run_action` | Run one exposed action on records given by their ids, with a wizard's values, as the signed-in user; the answer has the records, what the wizard shows after its last button and what Odoo would open next (`o3p_mcp` 1.48 or newer) |
 | `odoo_sql` | `sql` | One read-only `SELECT`, `VALUES` or `TABLE` statement on the database tables, over only the rows and fields the user may read (at most 1000 rows; default 100) |
+| `odoo_report` | `report` | Report a problem, a suggestion or a question to the people who look after Odoo: a helpdesk ticket with the user as its contact, the records it is about and the user's MCP calls of the last 30 minutes, refusals included; the answer gives the ticket's number (`o3p_mcp_helpdesk`, with OCA `helpdesk_mgmt`; elsewhere `unknown_op`) |
 
-Each tool requires the `odoo.read` scope, `odoo_sql` the `odoo.sql` scope, `odoo_create`, `odoo_update` and `odoo_run_action` the `odoo.write` scope; the three are announced as not read-only (`readOnlyHint: false`), `odoo_update` and `odoo_run_action` also as destructive. When Odoo itself refuses a change or an action, their `query_error` carries Odoo's message for the user in `details.message` (at most 500 characters). A client names an exposed action, never a method: what an action runs is fixed in Odoo by the administrator. The tools do not read Odoo
+Each tool requires the `odoo.read` scope, `odoo_sql` the `odoo.sql` scope, `odoo_create`, `odoo_update` and `odoo_run_action` the `odoo.write` scope (`odoo_report` writes its one ticket with `odoo.read`: reporting is open to every signed-in user); the four are announced as not read-only (`readOnlyHint: false`), `odoo_update` and `odoo_run_action` also as destructive. When Odoo itself refuses a change or an action, their `query_error` carries Odoo's message for the user in `details.message` (at most 500 characters). A client names an exposed action, never a method: what an action runs is fixed in Odoo by the administrator. The tools do not read Odoo
 directly: every call is a `POST {url}/o3p_mcp/api/v1/{op}` to the data API of
 the `o3p_mcp` Odoo addon, authenticated with the MCP server's
 resource-server client credentials (HTTP Basic) and carrying the signed-in

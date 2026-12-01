@@ -25,8 +25,16 @@ const NAMES = [
   "odoo_describe_action",
   "odoo_run_action",
   "odoo_sql",
+  "odoo_report",
 ];
-const WRITES = { odoo_create: "create", odoo_update: "update", odoo_run_action: "run" };
+const WRITES = {
+  odoo_create: "create",
+  odoo_update: "update",
+  odoo_run_action: "run",
+  odoo_report: "create",
+};
+// A tool that writes with the read scope: reporting is open to every signed-in user.
+const READ_SCOPE_WRITES = new Set(["odoo_report"]);
 // A tool that may undo or replace what is there.
 const DESTRUCTIVE = new Set(["odoo_update", "odoo_run_action"]);
 
@@ -125,6 +133,12 @@ const ARGS = {
       "SELECT p.name, count(o.id) FROM res_partner p JOIN sale_order o ON o.partner_id = p.id GROUP BY p.name",
     limit: 5,
   },
+  odoo_report: {
+    kind: "problem",
+    title: "Non riesco ad annullare il servizio",
+    description: "Odoo risponde: Esistono timbrature in questa fascia.",
+    records: [{ model: "kosmos.planning.requirement", ids: [1494] }],
+  },
 };
 
 const RESULTS = {
@@ -206,6 +220,14 @@ const RESULTS = {
       { name: "sale_order", model: "sale.order", rows: 3 },
     ],
   },
+  report: {
+    ticket: {
+      id: 12,
+      number: "HT00012",
+      name: "Non riesco ad annullare il servizio",
+      kind: "problem",
+    },
+  },
 };
 
 function rejectsWith(promise, code) {
@@ -216,7 +238,7 @@ function rejectsWith(promise, code) {
   });
 }
 
-test("the pack declares API v1, id odoo, nine read-only tools and three that write", () => {
+test("the pack declares API v1, id odoo, nine read-only tools and four that write", () => {
   assert.equal(exported, okfToolPack);
   assert.ok(okfProducer, "the producer is still exported next to the pack");
   assert.equal(okfToolPack.apiVersion, "1");
@@ -225,7 +247,12 @@ test("the pack declares API v1, id odoo, nine read-only tools and three that wri
   assert.deepEqual(Object.keys(okfToolPack.tools), NAMES);
   for (const [name, tool] of Object.entries(okfToolPack.tools)) {
     assert.match(name, /^[a-z][a-z0-9_]{2,63}$/);
-    const scope = WRITES[name] ? "odoo.write" : name === "odoo_sql" ? "odoo.sql" : "odoo.read";
+    const scope =
+      WRITES[name] && !READ_SCOPE_WRITES.has(name)
+        ? "odoo.write"
+        : name === "odoo_sql"
+          ? "odoo.sql"
+          : "odoo.read";
     assert.equal(tool.scope, scope);
     assert.equal(tool.requiresSubjectToken, true);
     assert.equal(typeof tool.handler, "function");
@@ -307,6 +334,7 @@ test("each tool posts its operation with Basic client credentials and the subjec
       "describe_action",
       "run_action",
       "sql",
+      "report",
     ].map((op) => ["POST", `/o3p_mcp/api/v1/${op}`]),
   );
   for (const request of server.requests) {
@@ -334,6 +362,8 @@ test("each tool posts its operation with Basic client credentials and the subjec
   assert.deepEqual(params[9], ARGS.odoo_describe_action);
   assert.deepEqual(params[10], ARGS.odoo_run_action);
   assert.deepEqual(params[11], ARGS.odoo_sql);
+  assert.deepEqual(params[12], ARGS.odoo_report);
+  assert.deepEqual(results.odoo_report, RESULTS.report);
   assert.deepEqual(results.odoo_find_actions, RESULTS.actions);
   assert.deepEqual(results.odoo_describe_action, RESULTS.describe_action);
   assert.deepEqual(results.odoo_run_action, RESULTS.run_action);
